@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teka-Teki Pintar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6C63FF;
+            --secondary-color: #4CAF50;
+            --error-color: #FF5252;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-color: #333;
+            --option-bg: #f0f4f8;
+            --option-hover: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text-color);
+        }
+
+        /* Container Utama */
+        .app-container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 700px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            position: relative;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header & Progress Bar */
+        .header {
+            padding: 20px 30px;
+            background: white;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .score-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .progress-container {
+            height: 6px;
+            width: 100%;
+            background: #eee;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--secondary-color);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* Konten Halaman (Layar) */
+        .screen {
+            padding: 40px 30px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            transition: opacity 0.3s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Layar Mulai */
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 2.5rem;
+        }
+
+        p.subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108, 99, 255, 0.4);
+        }
+
+        /* Layar Kuis */
+        .question-container {
+            width: 100%;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            background: var(--option-bg);
+            border: 2px solid transparent;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #444;
+            transition: all 0.2s;
+            text-align: left;
+            position: relative;
+        }
+
+        .option-btn:hover:not(.disabled) {
+            background: var(--option-hover);
+            transform: translateY(-2px);
+        }
+
+        /* Feedback Visual */
+        .option-btn.correct {
+            background: #e8f5e9;
+            border-color: var(--secondary-color);
+            color: var(--secondary-color);
+        }
+
+        .option-btn.wrong {
+            background: #ffebee;
+            border-color: var(--error-color);
+            color: var(--error-color);
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .option-btn.disabled {
+            cursor: default;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        /* Feedback Message */
+        .feedback-msg {
+            height: 20px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .feedback-msg.show {
+            opacity: 1;
+        }
+
+        .btn-next {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-next.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Layar Hasil */
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 10px 0;
+        }
+
+        /* Animasi */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        /* Responsif Mobile */
+        @media (max-width: 600px) {
+            .app-container {
+                height: 100vh;
+                border-radius: 0;
+                max-width: 100%;
+            }
+            
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 { font-size: 2rem; }
+            .question-text { font-size: 1.2rem; }
+            .screen { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Progress Bar (Atas) -->
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <!-- Header -->
+        <div class="header" id="header-ui">
+            <span style="font-weight: bold; color: #555;">Teka-Teki Pintar</span>
+            <div class="score-badge">Skor: <span id="score-display">0</span></div>
+        </div>
+
+        <!-- LAYAR 1: Intro -->
+        <div id="start-screen" class="screen">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🎓</div>
+            <h1>Teka-Teki Pintar</h1>
+            <p class="subtitle">Uji wawasan sekolahmu dengan pertanyaan seru!</p>
+            <button class="btn-primary" onclick="game.start()">Mulai Kuis</button>
+        </div>
+
+        <!-- LAYAR 2: Kuis -->
+        <div id="quiz-screen" class="screen hidden">
+            <div class="question-container fade-in">
+                <div class="question-text" id="question-text">
+                    Loading pertanyaan...
+                </div>
+
+                <div class="options-grid" id="options-container">
+                    <!-- Opsi jawaban akan di-generate oleh JS -->
+                </div>
+
+                <div class="feedback-msg" id="feedback-text"></div>
+
+                <button class="btn-next" id="next-btn" onclick="game.nextQuestion()">Soal Berikutnya ➔</button>
+            </div>
+        </div>
+
+        <!-- LAYAR 3: Hasil -->
+        <div id="result-screen" class="screen hidden">
+            <div class="result-icon" id="result-emoji">🏆</div>
+            <h2>Kuis Selesai!</h2>
+            <p>Skor akhir kamu:</p>
+            <div class="final-score" id="final-score">0</div>
+            <p id="result-message" style="margin-bottom: 30px; color: #666;">Hebat!</p>
+            <button class="btn-primary" onclick="game.restart()">Main Lagi</button>
+        </div>
+    </div>
+
+    <script>
+        // Data Pertanyaan (Campuran IPA, IPS, Matematika, Umum)
+        const questionsData = [
+            {
+                question: "Berapa hasil dari 8 x 7 - 6?",
+                options: ["48", "50", "56", "42"],
+                correct: 1 // Indeks array (0,1,2,3), jadi jawaban "50"
+            },
+            {
+                question: "Apa nama planet terdekat dari Matahari?",
+                options: ["Venus", "Mars", "Merkurius", "Bumi"],
+                correct: 2
+            },
+            {
+                question: "Ibukota negara Indonesia yang baru berlokasi di pulau...",
+                options: ["Jawa", "Sumatera", "Kalimantan", "Sulawesi"],
+                correct: 2
+            },
+            {
+                question: "Proses tumbuhan memasak makanannya sendiri dengan bantuan sinar matahari disebut...",
+                options: ["Respirasi", "Fotosintesis", "Adaptasi", "Polinasi"],
+                correct: 1
+            },
+            {
+                question: "Binatang yang bisa hidup di darat dan di air disebut...",
+                options: ["Amfibi", "Reptil", "Mamalia", "Aves"],
+                correct: 0
+            },
+            {
+                question: "Lambang negara Indonesia adalah...",
+                options: ["Harimau Sumatera", "Garuda Pancasila", "Bendera Merah Putih", "Pohon Beringin"],
+                correct: 1
+            },
+            {
+                question: "Berapa sudut siku-siku dalam derajat?",
+                options: ["45 derajat", "180 derajat", "360 derajat", "90 derajat"],
+                correct: 3
+            },
+            {
+                question: "Gas apa yang kita hirup untuk bernapas?",
+                options: ["Karbondioksida", "Oksigen", "Nitrogen", "Hidrogen"],
+                correct: 1
+            }
+        ];
+
+        // Logika Game
+        const game = {
+            score: 0,
+            currentQuestionIndex: 0,
+            isAnswered: false,
+
+            // Elemen DOM
+            elements: {
+                startScreen: document.getElementById('start-screen'),
+                quizScreen: document.getElementById('quiz-screen'),
+                resultScreen: document.getElementById('result-screen'),
+                questionText: document.getElementById('question-text'),
+                optionsContainer: document.getElementById('options-container'),
+                scoreDisplay: document.getElementById('score-display'),
+                progressBar: document.getElementById('progress-bar'),
+                nextBtn: document.getElementById('next-btn'),
+                feedbackText: document.getElementById('feedback-text'),
+                finalScore: document.getElementById('final-score'),
+                resultMessage: document.getElementById('result-message'),
+                resultEmoji: document.getElementById('result-emoji')
+            },
+
+            // Memulai Game
+            start: function() {
+                this.score = 0;
+                this.currentQuestionIndex = 0;
+                this.updateScoreUI();
+                
+                this.elements.startScreen.classList.add('hidden');
+                this.elements.resultScreen.classList.add('hidden');
+                this.elements.quizScreen.classList.remove('hidden');
+                
+                this.loadQuestion();
+            },
+
+            // Memuat Pertanyaan
+            loadQuestion: function() {
+                this.isAnswered = false;
+                const currentQuestion = questionsData[this.currentQuestionIndex];
+                
+                // Reset UI
+                this.elements.nextBtn.classList.remove('visible');
+                this.elements.feedbackText.textContent = '';
+                this.elements.feedbackText.classList.remove('show');
+                this.elements.optionsContainer.innerHTML = '';
+                
+                // Animasi fade in untuk teks soal baru
+                this.elements.questionText.parentElement.classList.remove('fade-in');
+                void this.elements.questionText.parentElement.offsetWidth; // Trigger reflow
+                this.elements.questionText.parentElement.classList.add('fade-in');
+
+                this.elements.questionText.textContent = `${this.currentQuestionIndex + 1}. ${currentQuestion.question}`;
+
+                // Update Progress Bar
+                const progressPercent = ((this.currentQuestionIndex) / questionsData.length) * 100;
+                this.elements.progressBar.style.width = `${progressPercent}%`;
+
+                // Render Pilihan Jawaban
+                currentQuestion.options.forEach((option, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = option;
+                    btn.onclick = () => this.checkAnswer(index, btn);
+                    this.elements.optionsContainer.appendChild(btn);
+                });
+            },
+
+            // Cek Jawaban
+            checkAnswer: function(selectedIndex, btnElement) {
+                if (this.isAnswered) return; // Mencegah klik ganda
+                this.isAnswered = true;
+
+                const currentQuestion = questionsData[this.currentQuestionIndex];
+                const allButtons = this.elements.optionsContainer.children;
+
+                // Logika Benar/Salah
+                if (selectedIndex === currentQuestion.correct) {
+                    this.score += 10; // 10 poin per soal
+                    this.updateScoreUI();
+                    btnElement.classList.add('correct');
+                    this.showFeedback("Benar! 🎉", "#4CAF50");
+                } else {
+                    btnElement.classList.add('wrong');
+                    // Tunjukkan jawaban yang benar
+                    allButtons[currentQuestion.correct].classList.add('correct');
+                    this.showFeedback("Ups, salah! 😅", "#FF5252");
+                }
+
+                // Nonaktifkan semua tombol setelah menjawab
+                Array.from(allButtons).forEach(btn => btn.classList.add('disabled'));
+
+                // Tampilkan tombol lanjut
+                this.elements.nextBtn.classList.add('visible');
+                
+                // Update progress bar ke langkah selanjutnya (visual)
+                const progressPercent = ((this.currentQuestionIndex + 1) / questionsData.length) * 100;
+                this.elements.progressBar.style.width = `${progressPercent}%`;
+            },
+
+            showFeedback: function(msg, color) {
+                this.elements.feedbackText.textContent = msg;
+                this.elements.feedbackText.style.color = color;
+                this.elements.feedbackText.classList.add('show');
+            },
+
+            // Lanjut ke soal berikutnya
+            nextQuestion: function() {
+                this.currentQuestionIndex++;
+
+                if (this.currentQuestionIndex < questionsData.length) {
+                    this.loadQuestion();
+                } else {
+                    this.finishGame();
+                }
+            },
+
+            updateScoreUI: function() {
+                this.elements.scoreDisplay.textContent = this.score;
+            },
+
+            // Selesai
+            finishGame: function() {
+                this.elements.quizScreen.classList.add('hidden');
+                this.elements.resultScreen.classList.remove('hidden');
+                this.elements.finalScore.textContent = this.score;
+                this.elements.progressBar.style.width = '100%';
+
+                const totalScore = questionsData.length * 10;
+                const percentage = (this.score / totalScore) * 100;
+
+                // Tentukan pesan berdasarkan skor
+                if (percentage === 100) {
+                    this.elements.resultEmoji.textContent = "👑";
+                    this.elements.resultMessage.textContent = "Sempurna! Kamu jenius!";
+                } else if (percentage >= 70) {
+                    this.elements.resultEmoji.textContent = "👏";
+                    this.elements.resultMessage.textContent = "Kerja bagus! Nilai kamu memuaskan.";
+                } else {
+                    this.elements.resultEmoji.textContent = "📚";
+                    this.elements.resultMessage.textContent = "Jangan menyerah, ayo belajar lagi!";
+                }
+            },
+
+            // Reset
+            restart: function() {
+                this.start();
+            }
+        };
+    </script>
+</body>
+</html>
